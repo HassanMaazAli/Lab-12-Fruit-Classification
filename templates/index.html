@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Fruit Classification System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #eef3f0;
+            --surface: #ffffff;
+            --ink: #10261d;
+            --muted: #5b6e65;
+            --line: #d8e2dc;
+            --pine: #14402f;
+            --pine-dark: #0d2d21;
+            --lime: #c8e65a;
+            --sweet: #e9a23b;
+            --sour: #9fc22f;
+            --weight: #1f7a5a;
+            --idle: #b7c4bd;
+            --error-bg: #fdecea;
+            --error-ink: #8a1f17;
+            --serif: "Fraunces", Georgia, "Times New Roman", serif;
+            --sans: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: var(--sans);
+            color: var(--ink);
+            background:
+                radial-gradient(900px 500px at 100% -10%, #dcebe2 0%, transparent 60%),
+                var(--bg);
+            line-height: 1.6;
+        }
+
+        .page {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 56px 24px 72px;
+            display: grid;
+            grid-template-columns: 1fr 1.1fr;
+            gap: 56px;
+            align-items: start;
+        }
+
+        /* Intro column */
+        .intro { padding-top: 12px; }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--pine);
+            margin-bottom: 28px;
+        }
+        .brand-mark {
+            width: 34px; height: 34px;
+            border-radius: 50%;
+            background: var(--pine);
+            display: grid; place-items: center;
+        }
+        .brand-mark::after {
+            content: "";
+            width: 14px; height: 14px;
+            border-radius: 50% 50% 50% 0;
+            background: var(--lime);
+            transform: rotate(-45deg);
+        }
+
+        h1 {
+            font-family: var(--serif);
+            font-weight: 600;
+            font-size: clamp(2.3rem, 4.6vw, 3.4rem);
+            line-height: 1.08;
+            letter-spacing: -0.02em;
+            color: var(--pine-dark);
+            margin: 0 0 18px;
+        }
+
+        .lead {
+            font-size: 1.05rem;
+            color: var(--muted);
+            max-width: 44ch;
+            margin: 0 0 32px;
+        }
+
+        .notes {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            gap: 14px;
+            max-width: 44ch;
+        }
+        .notes li {
+            display: grid;
+            grid-template-columns: 12px 1fr;
+            gap: 12px;
+            align-items: start;
+            font-size: 0.95rem;
+            color: var(--muted);
+        }
+        .notes li::before {
+            content: "";
+            width: 12px; height: 12px;
+            margin-top: 6px;
+            border-radius: 50%;
+        }
+        .notes li:nth-child(1)::before { background: var(--sweet); }
+        .notes li:nth-child(2)::before { background: var(--sour); }
+        .notes li:nth-child(3)::before { background: var(--weight); }
+        .notes strong { color: var(--ink); font-weight: 600; }
+
+        /* Main card */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            padding: 36px;
+            box-shadow: 0 1px 2px rgba(16, 38, 29, 0.04), 0 24px 48px -24px rgba(16, 38, 29, 0.18);
+        }
+
+        .card h2 {
+            font-family: var(--serif);
+            font-weight: 500;
+            font-size: 1.5rem;
+            margin: 0 0 4px;
+            color: var(--pine-dark);
+        }
+        .card .sub {
+            margin: 0 0 28px;
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+
+        .field { margin-bottom: 26px; }
+
+        .field-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 10px;
+        }
+        label {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        .range-hint { font-size: 0.82rem; color: var(--muted); }
+
+        .control {
+            display: grid;
+            grid-template-columns: 1fr 104px;
+            gap: 16px;
+            align-items: center;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            font: inherit;
+            font-weight: 600;
+            color: var(--ink);
+            padding: 11px 12px;
+            background: #f7faf8;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            text-align: right;
+            transition: border-color .15s, box-shadow .15s, background .15s;
+        }
+        input[type="number"]:focus {
+            outline: none;
+            background: #fff;
+            border-color: var(--pine);
+            box-shadow: 0 0 0 4px rgba(20, 64, 47, 0.14);
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 999px;
+            background: linear-gradient(to right, var(--track) var(--fill, 50%), var(--line) var(--fill, 50%));
+            outline: none;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 22px; height: 22px;
+            border-radius: 50%;
+            background: #fff;
+            border: 3px solid var(--track);
+            box-shadow: 0 2px 6px rgba(16, 38, 29, 0.25);
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 16px; height: 16px;
+            border-radius: 50%;
+            background: #fff;
+            border: 3px solid var(--track);
+            box-shadow: 0 2px 6px rgba(16, 38, 29, 0.25);
+        }
+        input[type="range"]:focus-visible { box-shadow: 0 0 0 4px rgba(20, 64, 47, 0.14); }
+
+        input[type="range"].idle { --track: var(--idle); }
+        .r-sweet { --track: var(--sweet); }
+        .r-sour { --track: var(--sour); }
+        .r-weight { --track: var(--weight); }
+
+        button[type="submit"] {
+            width: 100%;
+            margin-top: 6px;
+            font: inherit;
+            font-weight: 600;
+            font-size: 1rem;
+            color: #fff;
+            background: var(--pine);
+            border: 0;
+            border-radius: 12px;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: background .15s, transform .1s;
+        }
+        button[type="submit"]:hover { background: var(--pine-dark); }
+        button[type="submit"]:active { transform: translateY(1px); }
+        button[type="submit"]:focus-visible {
+            outline: 3px solid var(--lime);
+            outline-offset: 3px;
+        }
+
+        /* Messages */
+        .error {
+            margin-top: 24px;
+            background: var(--error-bg);
+            color: var(--error-ink);
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-size: 0.95rem;
+        }
+        .error strong { display: block; margin-bottom: 2px; }
+
+        /* Result */
+        .result {
+            margin-top: 28px;
+            padding-top: 28px;
+            border-top: 1px solid var(--line);
+        }
+        .verdict {
+            background: var(--pine-dark);
+            color: #fff;
+            border-radius: 16px;
+            padding: 24px 26px;
+            margin-bottom: 22px;
+            animation: rise .5s ease-out both;
+        }
+        .verdict .small { margin: 0; font-size: 0.9rem; color: #a9c4b6; }
+        .verdict .fruit {
+            font-family: var(--serif);
+            font-weight: 600;
+            font-size: clamp(2rem, 5vw, 2.8rem);
+            line-height: 1.1;
+            margin: 4px 0 0;
+            color: var(--lime);
+            text-transform: capitalize;
+        }
+        @keyframes rise {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: none; }
+        }
+
+        .metrics { display: grid; gap: 16px; margin-bottom: 22px; }
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.92rem;
+            margin-bottom: 6px;
+        }
+        .metric-row span:first-child { color: var(--muted); }
+        .metric-row span:last-child { font-weight: 600; }
+        .bar { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
+        .bar > i { display: block; height: 100%; border-radius: 999px; }
+        .b-sweet { background: var(--sweet); }
+        .b-sour { background: var(--sour); }
+        .b-weight { background: var(--weight); }
+
+        .accuracy {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: #f2f7f4;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 14px 18px;
+            font-size: 0.92rem;
+            color: var(--muted);
+        }
+        .accuracy b {
+            font-family: var(--serif);
+            font-size: 1.4rem;
+            color: var(--pine);
+        }
+
+        footer {
+            grid-column: 1 / -1;
+            text-align: center;
+            font-size: 0.82rem;
+            color: var(--muted);
+        }
+
+        @media (max-width: 880px) {
+            .page { grid-template-columns: 1fr; gap: 36px; padding-top: 36px; }
+            .card { padding: 26px 22px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .verdict { animation: none; }
+            * { transition: none !important; }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="page">
+
+        <section class="intro">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true"></span>
+                Fruit Classifier
+            </div>
+
+            <h1>Fruit Classification System</h1>
+            <p class="lead">Enter a fruit's sweetness, sourness and weight, and the trained model will predict which fruit it is.</p>
+
+            <ul class="notes">
+                <li><span><strong>Sweetness</strong> on a scale of 0 to 10.</span></li>
+                <li><span><strong>Sourness</strong> on a scale of 0 to 10.</span></li>
+                <li><span><strong>Weight</strong> in grams, from 50 to 300.</span></li>
+            </ul>
+        </section>
+
+        <section class="card" aria-labelledby="form-title">
+            <h2 id="form-title">Fruit characteristics</h2>
+            <p class="sub">Drag a slider or type an exact value.</p>
+
+            <form method="POST" action="/">
+
+                <div class="field">
+                    <div class="field-head">
+                        <label for="sweetness">Sweetness</label>
+                        <span class="range-hint">0 to 10</span>
+                    </div>
+                    <div class="control">
+                        <input type="range" class="r-sweet" data-for="sweetness" min="0" max="10" step="0.1" aria-label="Sweetness slider">
+                        <input
+                            type="number"
+                            id="sweetness"
+                            name="sweetness"
+                            min="0"
+                            max="10"
+                            step="any"
+                            value="{{ sweetness }}"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="field">
+                    <div class="field-head">
+                        <label for="sourness">Sourness</label>
+                        <span class="range-hint">0 to 10</span>
+                    </div>
+                    <div class="control">
+                        <input type="range" class="r-sour" data-for="sourness" min="0" max="10" step="0.1" aria-label="Sourness slider">
+                        <input
+                            type="number"
+                            id="sourness"
+                            name="sourness"
+                            min="0"
+                            max="10"
+                            step="any"
+                            value="{{ sourness }}"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="field">
+                    <div class="field-head">
+                        <label for="weight">Weight</label>
+                        <span class="range-hint">50 to 300 grams</span>
+                    </div>
+                    <div class="control">
+                        <input type="range" class="r-weight" data-for="weight" min="50" max="300" step="1" aria-label="Weight slider">
+                        <input
+                            type="number"
+                            id="weight"
+                            name="weight"
+                            min="50"
+                            max="300"
+                            step="any"
+                            value="{{ weight }}"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <button type="submit">Predict fruit</button>
+
+            </form>
+
+            {% if error %}
+                <div class="error" role="alert">
+                    <strong>Error</strong>
+                    {{ error }}
+                </div>
+            {% endif %}
+
+            {% if prediction %}
+                <div class="result" aria-live="polite">
+
+                    <div class="verdict">
+                        <p class="small">Predicted fruit</p>
+                        <p class="fruit">{{ prediction }}</p>
+                    </div>
+
+                    <div class="metrics">
+                        <div>
+                            <div class="metric-row"><span>Sweetness</span><span>{{ sweetness }} / 10</span></div>
+                            <div class="bar"><i class="b-sweet" data-width="{{ [[(sweetness|float) * 10, 0]|max, 100]|min }}"></i></div>
+                        </div>
+                        <div>
+                            <div class="metric-row"><span>Sourness</span><span>{{ sourness }} / 10</span></div>
+                            <div class="bar"><i class="b-sour" data-width="{{ [[(sourness|float) * 10, 0]|max, 100]|min }}"></i></div>
+                        </div>
+                        <div>
+                            <div class="metric-row"><span>Weight</span><span>{{ weight }} grams</span></div>
+                            <div class="bar"><i class="b-weight" data-width="{{ [[((weight|float) - 50) / 250 * 100, 0]|max, 100]|min }}"></i></div>
+                        </div>
+                    </div>
+
+                    <div class="accuracy">
+                        <span>Model test accuracy</span>
+                        <b>{{ accuracy }}%</b>
+                    </div>
+
+                </div>
+            {% endif %}
+        </section>
+
+    </main>
+
+    <script>
+        // Fill the result bars (kept out of inline styles so editors don't flag the Jinja).
+        document.querySelectorAll('.bar > i[data-width]').forEach(function (bar) {
+            bar.style.width = bar.dataset.width + '%';
+        });
+
+        // Keep each slider and its number input in sync.
+        document.querySelectorAll('input[type="range"]').forEach(function (slider) {
+            var number = document.getElementById(slider.dataset.for);
+            var min = parseFloat(slider.min), max = parseFloat(slider.max);
+
+            function paint() {
+                var v = parseFloat(slider.value);
+                slider.style.setProperty('--fill', ((v - min) / (max - min) * 100) + '%');
+            }
+
+            var start = parseFloat(number.value);
+            slider.value = isNaN(start) ? (min + max) / 2 : start;
+            slider.classList.toggle('idle', isNaN(start));
+            paint();
+
+            slider.addEventListener('input', function () {
+                number.value = slider.value;
+                slider.classList.remove('idle');
+                paint();
+            });
+            number.addEventListener('input', function () {
+                var v = parseFloat(number.value);
+                slider.classList.toggle('idle', isNaN(v));
+                if (!isNaN(v)) { slider.value = v; paint(); }
+            });
+        });
+    </script>
+</body>
+</html>
